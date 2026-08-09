@@ -1,0 +1,13 @@
+# The seam with hoopsight-models. Weights are pinned by SHA-256; the registry
+# holds only what hoopsight needs to load and correctly use a model.
+#
+# detector-nba_broadcast-v1 is not yet published to hoopsight-models (that repo
+# doesn't exist as a separate project yet) — it resolves to the locally
+# vendored BODD checkpoint until a training repo takes over publishing.
+# Classes: basketball, hoop, player, referee.
+detector-nba_broadcast-v1:
+  task: detect
+  domain: nba_broadcast
+  formats:
+    pt: {path: "models/BODD_yolov8n_0001.pt"}
+  model_card: null

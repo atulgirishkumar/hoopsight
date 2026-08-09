@@ -1,0 +1,7 @@
+# Panning broadcast camera, single hoop side visible at a time. This is the
+# profile the current pipeline was built and tuned against
+# (videos/lakers_game.mp4) — treat every value here as the validated baseline;
+# fiba.yaml and high_school.yaml are copies waiting on their own footage to tune against.
+league: nba
+domain: nba_broadcast
+court_strategy: broadcast_auto

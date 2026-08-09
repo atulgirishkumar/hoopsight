@@ -1,0 +1,7 @@
+# Not yet tuned against real FIBA footage — inherits nba_broadcast's thresholds
+# as a starting point. Court dimensions/rules already differ in specs.py
+# (FIBA_SPEC); detector/threshold tuning is a Phase 5 (per-domain) task per
+# ROADMAP.md, not before per-domain eval shows a real gap.
+league: fiba
+domain: fiba
+court_strategy: broadcast_auto

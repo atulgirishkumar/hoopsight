@@ -1,0 +1,7 @@
+# Not yet tuned against real high-school footage — inherits nba_broadcast's
+# thresholds as a starting point, and assumes a fixed (not panning) camera,
+# which is the common case for gym-mounted single-camera setups. Revisit
+# court_strategy if the target footage turns out to pan.
+league: high_school
+domain: local_gym
+court_strategy: fixed_auto
