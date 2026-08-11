@@ -1,4 +1,4 @@
-# hoopsight
+# Hoopsight 🏀
 
 Basketball video in, JSON out. Local CLI, one run per game, every intermediate
 result written to disk so you can inspect it, cache it, and swap it for ground
