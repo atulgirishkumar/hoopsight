@@ -13,7 +13,7 @@ Ported from the POC's `5_find_shots.py`.
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from core.util import bbox_center, bbox_width, distance
 
@@ -73,15 +73,23 @@ def run(ctx) -> None:
     windows = [w for w in windows if len(w["near"]) >= MIN_NEAR_FRAMES and (not REQUIRE_DESCENT or _descends_through_rim(w))]
 
     def shooter_track(first_frame: int) -> int | None:
+        """Majority vote of nearest-to-ball across the lookback window, starting
+        strictly before the ball got near the hoop. `first_frame` itself is the
+        contested-rim moment the lookback exists to look past — starting there
+        (and stopping at the first frame with any data) made this almost always
+        return whoever's boxing out under the rim, not the shooter."""
         lookback = int(SHOOTER_LOOKBACK_SEC * fps)
-        for frame in range(first_frame, max(-1, first_frame - lookback), -1):
+        votes = []
+        for frame in range(first_frame - 1, max(-1, first_frame - 1 - lookback), -1):
             ball = balls_by_frame.get(frame)
             candidates = players_by_frame.get(frame, [])
             if ball is None or not candidates:
                 continue
             nearest = min(candidates, key=lambda p: distance(p["x"], p["y"], ball["x"], ball["y"]))
-            return nearest["track_id"]
-        return None
+            votes.append(nearest["track_id"])
+        if not votes:
+            return None
+        return Counter(votes).most_common(1)[0][0]
 
     events = [
         {

@@ -17,7 +17,17 @@ import yaml
 from core import schemas, util
 from core.config import RunConfig
 from core.features import box_score, cutups, report, shot_chart, trajectories
-from core.stages import court, describe, detect_track, events, positions, possession, resolve_players, teams
+from core.stages import (
+    court,
+    describe,
+    detect_track,
+    events,
+    positions,
+    possession,
+    resolve_players,
+    team_labels,
+    teams,
+)
 
 # node name -> module. Node names are the artifact each module's PRODUCES is
 # named after (kebab-case); a module producing more than one artifact (e.g.
@@ -27,6 +37,7 @@ NODES: dict[str, ModuleType] = {
     "tracks": detect_track,
     "identities": resolve_players,
     "teams": teams,
+    "team-labels": team_labels,
     "court": court,
     "possessions": possession,
     "candidate-events": events,

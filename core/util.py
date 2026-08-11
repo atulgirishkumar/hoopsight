@@ -24,6 +24,22 @@ def bbox_width(bbox: list[float]) -> float:
     return bbox[2] - bbox[0]
 
 
+def bbox_overlap_ratio(a: list[float], b: list[float]) -> float:
+    """Intersection area over the smaller box's area — 0 when disjoint, 1 when
+    one box fully contains the other. Used to detect occlusion between two
+    detections in the same frame (plain IoU under-counts occlusion when one
+    box is much smaller than the other, e.g. a player crop that mostly falls
+    inside a defender standing behind them)."""
+    ax1, ay1, ax2, ay2 = a
+    bx1, by1, bx2, by2 = b
+    ix1, iy1 = max(ax1, bx1), max(ay1, by1)
+    ix2, iy2 = min(ax2, bx2), min(ay2, by2)
+    inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
+    area_a = (ax2 - ax1) * (ay2 - ay1)
+    area_b = (bx2 - bx1) * (by2 - by1)
+    return inter / max(1.0, min(area_a, area_b))
+
+
 def ensure_dir(path: str | Path) -> Path:
     path = Path(path)
     path.mkdir(parents=True, exist_ok=True)
@@ -84,6 +100,17 @@ def frames_with_true_timestamps(path: str | Path):
         time_sec = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000
         yield frame_idx, frame, time_sec
         frame_idx += 1
+    cap.release()
+
+    if frame_idx == 0:
+        # Otherwise a bad --video path silently produces empty (but "successful")
+        # detections/tracks artifacts, which the runner's skip-if-exists logic then
+        # treats as fresh forever — the real failure surfaces two stages later as a
+        # confusing "no hoop detected" from court.py instead of here, at the source.
+        raise RuntimeError(
+            f"read zero frames from {path!r} — the file doesn't exist, isn't a "
+            "valid video, or cv2/ffmpeg couldn't decode it. Check the --video path."
+        )
     cap.release()
 
 

@@ -84,6 +84,7 @@ ARTIFACT_FORMATS: dict[str, str] = {
     "tracks": "parquet",
     "identities": "json",
     "teams": "json",
+    "team_labels": "json",
     "court": "json",
     "possessions": "json",
     "candidate_events": "json",
